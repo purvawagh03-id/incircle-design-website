@@ -9,7 +9,7 @@
   --max: 1100px;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+html { scroll-behavior: smooth; scroll-padding-top: 75px; }
 body {
   font-family: "Montserrat", Arial, sans-serif;
   color: var(--text);
@@ -354,4 +354,131 @@ body { font-weight: 500; font-size: var(--fs-m); }
   .footer-bottom { font-size: 0.9rem; }
   .footer-logo img { height: 64px; }
   .social svg { width: 34px; height: 34px; }
+}
+
+/* Header on every page: 75 px tall on desktop, white at 75% opacity */
+.site-header { height: 75px; padding-top: 0; padding-bottom: 0; background: rgba(255, 255, 255, 0.75); }
+@media (max-width: 700px) { .site-header { height: 70px; } }
+
+:root { --header: 75px; }
+@media (max-width: 700px) { :root { --header: 70px; } }
+
+/* ==========================================================
+   Home: landing (globe animation) and philosophy
+   --u is one pixel of the 1440 x 703 Figma frame, shrunk if
+   needed so the whole landing fits on the screen. On scroll 3
+   the globe and text move up with the grey base, which grows
+   to fill the screen while the icons come into place.
+   ========================================================== */
+.landing {
+  --band: 552;
+  --u: min(100vw / 1440, (100vh - var(--header)) / 703);
+  position: relative;
+  z-index: 1;
+  height: calc(100vh - var(--header));
+  min-height: calc(703 * var(--u));
+  background: linear-gradient(to bottom, var(--white) calc(var(--band) * var(--u)), #d9d9d9 0);
+}
+@supports (height: 100svh) {
+  .landing {
+    --u: min(100vw / 1440, (100svh - var(--header)) / 703);
+    height: calc(100svh - var(--header));
+  }
+}
+.stage { position: relative; width: 100%; height: 100%; }
+.globe {
+  position: absolute;
+  left: 8vw;
+  top: calc(5 * var(--u));
+  width: calc(440 * var(--u));
+  aspect-ratio: 640 / 947;
+}
+.globe img, .globe canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.globe.ready img { visibility: hidden; }
+.landing-text {
+  position: absolute;
+  left: 48.7vw;
+  top: calc(85 * var(--u));
+  width: calc(680 * var(--u));
+  font-weight: 400;
+}
+.landing h1 {
+  max-width: 9.5em;
+  font-size: calc(70 * var(--u));
+  font-weight: 400;
+  line-height: 1.35;
+}
+.landing p { font-size: calc(42 * var(--u)); line-height: 1.33; margin-top: calc(25 * var(--u)); }
+.line {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(0.8em);
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+[data-step="1"] .line-1,
+[data-step="2"] .line { opacity: 1; transform: none; }
+
+.philosophy {
+  position: relative;
+  z-index: 1;
+  min-height: calc(100vh - var(--header));
+  align-content: center;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem 1.25rem;
+  padding: 4vw 2.5vw 4.5vw;
+  background: #d9d9d9;
+  text-align: center;
+}
+.philosophy img { width: min(208px, 14.4vw); aspect-ratio: 1; object-fit: contain; margin: 0 auto; }
+.philosophy figure {
+  opacity: var(--reveal, 1);
+  transform: translateY(calc((1 - var(--reveal, 1)) * 80px));
+}
+.philosophy figcaption { margin-top: 1.25rem; font-weight: 400; font-size: var(--fs-m); }
+
+@media (max-width: 700px) {
+  .landing {
+    --band: 497;
+    --u: min(100vw / 390, (100vh - var(--header)) / 570);
+    min-height: calc(570 * var(--u));
+  }
+  @supports (height: 100svh) {
+    .landing { --u: min(100vw / 390, (100svh - var(--header)) / 570); }
+  }
+  .globe { left: calc(50% - 120 * var(--u)); top: calc(188 * var(--u)); width: calc(240 * var(--u)); }
+  .landing-text { left: 0; top: calc(22 * var(--u)); width: 100%; text-align: center; }
+  .landing h1 { margin: 0 auto; font-size: calc(36 * var(--u)); line-height: 1.2; }
+  .landing p { font-size: calc(18 * var(--u)); line-height: 1.45; margin-top: calc(12 * var(--u)); }
+  .br-desktop { display: none; }
+  .philosophy { grid-template-columns: 1fr 1fr; padding: 3rem 1.5rem 2.5rem; }
+  .philosophy img { width: min(140px, 34vw); }
+  .philosophy figcaption { margin-top: 0.75rem; font-size: 0.95rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line { transform: none; }
+}
+@supports (height: 100svh) {
+  .philosophy { min-height: calc(100svh - var(--header)); }
+}
+
+/* ---------- Header sizes from the 1440 x 75 px Figma header ---------- */
+.logo img { object-fit: contain; object-position: left center; }
+@media (min-width: 701px) {
+  .br-mobile { display: none; }
+  .site-header { padding-left: 2.3vw; padding-right: 2.57vw; }
+  .logo img { width: min(27.1vw, 390px); height: auto; max-height: 56px; }
+  .nav { font-size: clamp(16px, 2.08vw, 30px); font-weight: 400; gap: min(4.24vw, 61px); }
+  .nav .btn {
+    display: flex;
+    align-items: center;
+    height: min(3.47vw, 50px);
+    min-height: 32px;
+    padding: 0 0.4em;
+    font-size: inherit;
+  }
+}
+@media (max-width: 700px) {
+  .logo img { width: 198px; max-width: 60vw; height: auto; max-height: 44px; }
 }

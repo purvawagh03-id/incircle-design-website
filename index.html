@@ -11,7 +11,8 @@
   <link rel="icon" type="image/png" href="images/favicon.png">
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home" data-step="0">
+  <noscript><style>.line { opacity: 1 !important; transform: none !important; }</style></noscript>
 
   <!-- Header -->
   <header class="site-header">
@@ -26,22 +27,35 @@
   </header>
 
   <main>
-    <!-- Hero -->
-    <section class="hero">
-      <img src="images/homepage1.jpg" alt="White looping sculpture in the shape of an infinity symbol">
-      <div class="hero-text">
-        <h1>Designing for a circular economy</h1>
-        <p>Sustainable approaches to products, packaging and systems.</p>
+    <div class="intro">
+    <!-- Landing: scroll 1 and 2 change the globe, scroll 3 moves the page -->
+    <section class="landing">
+      <div class="stage">
+        <div class="globe">
+          <img src="images/globe/globe_00.webp" alt="Desk globe changing from wood to green terrazzo to black marble" width="640" height="947">
+          <canvas width="640" height="947" aria-hidden="true"></canvas>
+        </div>
+        <div class="landing-text">
+          <h1>Designing for a circular economy</h1>
+          <p>
+            <span class="line line-1">Sustainable approaches</span> <br class="br-desktop">
+            <span class="line line-2">to products,</span> <br class="br-mobile">
+            <span class="line line-2">packaging</span> <br class="br-desktop">
+            <span class="line line-2">and systems.</span>
+          </p>
+        </div>
       </div>
     </section>
 
-    <!-- Principles -->
-    <section class="principles">
-      <figure><img src="images/homepage2.jpg" alt=""><figcaption>Design for Longevity</figcaption></figure>
-      <figure><img src="images/homepage3.jpg" alt=""><figcaption>Design out Waste</figcaption></figure>
-      <figure><img src="images/homepage4.jpg" alt=""><figcaption>Design for Circular Systems</figcaption></figure>
-      <figure><img src="images/homepage5.jpg" alt=""><figcaption>Design for Regeneration</figcaption></figure>
+    <!-- Philosophy -->
+    <section class="philosophy">
+      <figure><img src="images/icon1.png" alt=""><figcaption>Design for Longevity</figcaption></figure>
+      <figure><img src="images/icon2.png" alt=""><figcaption>Design out Waste</figcaption></figure>
+      <figure><img src="images/icon3.png" alt=""><figcaption>Design for Circular Systems</figcaption></figure>
+      <figure><img src="images/icon4.png" alt=""><figcaption>Design for Regeneration</figcaption></figure>
     </section>
+
+    </div>
 
     <!-- Featured projects -->
     <section class="featured" id="projects">
@@ -128,6 +142,139 @@
     }
     toggle.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
     nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+    // Landing animation: each scroll or swipe plays one second of the globe
+    (function () {
+      const root = document.documentElement;
+      const header = document.querySelector('.site-header');
+      const canvas = document.querySelector('.globe canvas');
+      const ctx = canvas.getContext('2d');
+      const FPS = 30, LAST_STEP = 2;
+      const QUIET = 220;      // pause (ms) that separates two trackpad scrolls
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let gliding = false, step = 0, frame = 0, ticking = false, lastTime = 0, busyUntil = 0, lastWheel = 0;
+
+      const frames = Array.from({ length: FPS * LAST_STEP + 1 }, (_, i) => {
+        const img = new Image();
+        img.onload = () => { if (i === Math.round(frame)) draw(); };
+        img.src = 'images/globe/globe_' + String(i).padStart(2, '0') + '.webp';
+        return img;
+      });
+
+      function draw() {
+        const img = frames[Math.round(frame)];
+        if (!img.complete || !img.naturalWidth) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        canvas.parentElement.classList.add('ready');
+      }
+
+      function tick(now) {
+        const target = step * FPS;
+        const move = Math.max(0, now - lastTime) / 1000 * FPS;
+        lastTime = now;
+        frame = target > frame ? Math.min(target, frame + move) : Math.max(target, frame - move);
+        draw();
+        ticking = frame !== target;
+        if (ticking) requestAnimationFrame(tick);
+      }
+
+      function setStep(n, instant) {
+        step = n;
+        document.body.dataset.step = n;
+        if (instant) { frame = n * FPS; draw(); return; }
+        busyUntil = performance.now() + 1000;
+        if (!ticking) { ticking = true; lastTime = performance.now(); requestAnimationFrame(tick); }
+      }
+
+      // Scroll 3: glide between the landing and the philosophy section
+      const landing = document.querySelector('.landing');
+      function glide(to) {
+        const from = window.scrollY, start = performance.now(), TIME = 1200;
+        gliding = true;
+        busyUntil = start + TIME;
+        requestAnimationFrame(function move(now) {
+          const t = Math.min(1, Math.max(0, now - start) / TIME);
+          const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+          window.scrollTo({ top: from + (to - from) * eased, behavior: 'instant' });
+          if (t < 1) requestAnimationFrame(move); else gliding = false;
+        });
+      }
+      function atPhilosophy() { return Math.abs(window.scrollY - landing.offsetHeight) <= 4; }
+
+      // Should this scroll be handled here instead of moving the page?
+      function holds(dir) {
+        if (reduced || document.body.classList.contains('menu-open')) return false;
+        if (gliding || (dir < 0 && atPhilosophy())) return true;
+        if (window.scrollY > 2) return false;
+        return dir > 0 || step > 0;
+      }
+      function advance(dir) {
+        if (performance.now() < busyUntil) return;
+        if (dir < 0 && atPhilosophy()) { glide(0); return; }
+        const next = step + dir;
+        if (next < 0) return;
+        if (next <= LAST_STEP) setStep(next); else glide(landing.offsetHeight);
+      }
+
+      // Mouse wheel and trackpad
+      let held = false;
+      window.addEventListener('wheel', e => {
+        if (e.ctrlKey || !e.deltaY) return;   // leave pinch-zoom alone
+        const now = performance.now();
+        const fresh = now - lastWheel > QUIET;
+        lastWheel = now;
+        const dir = Math.sign(e.deltaY);
+        if (fresh) {
+          held = holds(dir);
+          if (held) advance(dir);
+        }
+        if (held) e.preventDefault();
+      }, { passive: false });
+
+      // Touch screens: one swipe, one step
+      let startY = null, decided = false, holdTouch = false;
+      window.addEventListener('touchstart', e => {
+        startY = e.touches.length === 1 ? e.touches[0].clientY : null;
+        decided = false; holdTouch = false;
+      }, { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (startY === null) return;
+        const dy = startY - e.touches[0].clientY;
+        if (!decided && dy) {
+          decided = true;
+          holdTouch = holds(Math.sign(dy));
+          if (holdTouch) advance(Math.sign(dy));
+        }
+        if (holdTouch && e.cancelable) e.preventDefault();
+      }, { passive: false });
+
+      // Keyboard
+      window.addEventListener('keydown', e => {
+        if (e.target.closest('a, button, input, textarea')) return;
+        const down = ['ArrowDown', 'PageDown', ' '].includes(e.key) && !e.shiftKey;
+        const up = ['ArrowUp', 'PageUp'].includes(e.key) || (e.key === ' ' && e.shiftKey);
+        const dir = down ? 1 : up ? -1 : 0;
+        if (dir && holds(dir)) { e.preventDefault(); if (!e.repeat) advance(dir); }
+      });
+
+      // If the page is moved another way (menu link, scrollbar, Back button), show the final state
+      // The icons fade up as the grey section grows
+      const philosophy = document.querySelector('.philosophy');
+      function sync() {
+        if (window.scrollY > 2 && step < LAST_STEP) setStep(LAST_STEP, true);
+        const progress = window.scrollY / landing.offsetHeight;
+        const reveal = reduced ? 1 : Math.min(1, Math.max(0, (progress - 0.3) / 0.65));
+        philosophy.style.setProperty('--reveal', reveal.toFixed(3));
+      }
+      window.addEventListener('scroll', sync, { passive: true });
+
+      function measure() { root.style.setProperty('--header', header.offsetHeight + 'px'); }
+      window.addEventListener('resize', () => { measure(); sync(); });
+      measure();
+      setStep(reduced ? LAST_STEP : 0, true);
+      sync();
+    })();
   </script>
 </body>
 </html>
