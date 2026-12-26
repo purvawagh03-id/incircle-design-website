@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" href="images/favicon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body class="home" data-step="0">
   <noscript><style>.line { opacity: 1 !important; transform: none !important; }</style></noscript>
@@ -63,15 +63,13 @@
       <div class="featured-grid">
         <a href="cyclux.html" class="project-card">
           <img src="images/homepage6.jpg" alt="Cyclux mini lamp in white and black">
-          <span class="project-title">Cyclux
-            <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h38M32 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          </span>
+          <span class="project-title">Cyclux</span>
+          <span class="project-desc">Design for Recycling</span>
         </a>
         <a href="insight.html" class="project-card">
           <img src="images/homepage7.jpg" alt="Insight into Sustainability board game and cards">
-          <span class="project-title">Insight
-            <svg viewBox="0 0 40 12" aria-hidden="true"><path d="M0 6h38M32 1l6 5-6 5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-          </span>
+          <span class="project-title">Insight</span>
+          <span class="project-desc">Design for Awareness</span>
         </a>
       </div>
     </section>
@@ -81,26 +79,23 @@
       <h2>AREAS OF WORK</h2>
 
       <article class="area">
-        <img src="images/homepage8.jpg" alt="Green teapot-shaped product on a green background">
         <div class="area-text">
-          <h3>01 — Circular Product Design</h3>
-          <p>Designing products for longer lifespans through repair-ability, durability, sustainable material choices and thoughtful end-of-life planning.</p>
+          <h3>01 — Circular <br class="br-desktop">Product Design</h3>
+          <p>Designing products for longer lifespans through repair-ability, durability, sustainable material choices and thoughtful end-of-life planning. Considering assembly, maintenance and disassembly from the outset, with attention to the whole life of a product.</p>
         </div>
       </article>
 
       <article class="area">
-        <img src="images/homepage9.jpg" alt="Wooden half-round table holding a small plant">
         <div class="area-text">
-          <h3>02 — Sustainable Product Systems</h3>
-          <p>Rethinking how products, materials and resources move through systems, exploring reuse, recovery and more responsible ways of doing things.</p>
+          <h3>02 — Sustainable <br class="br-desktop">Product Systems</h3>
+          <p>Rethinking how products, materials and resources move through systems, exploring reuse, recovery and more responsible ways of doing things. Looking beyond the object to the people, services and infrastructure that keep it in circulation.</p>
         </div>
       </article>
 
       <article class="area">
-        <img src="images/homepage10.jpg" alt="Illustration of a person holding a potted plant">
         <div class="area-text">
-          <h3>03 — Sustainability Communication</h3>
-          <p>Making sustainability easier to understand through visual communication, interactive experiences and awareness-led design.</p>
+          <h3>03 — Sustainability <br class="br-desktop">Communication</h3>
+          <p>Making sustainability easier to understand through visual communication, interactive experiences and awareness-led design. Turning complex ideas into clear, relatable stories that invite participation and encourage everyday action.</p>
         </div>
       </article>
 
@@ -274,6 +269,33 @@
       measure();
       setStep(reduced ? LAST_STEP : 0, true);
       sync();
+    })();
+
+    // Logo cursor over Areas of work (desktop with a mouse only)
+    (function () {
+      const area = document.querySelector('.areas');
+      const desktop = window.matchMedia('(min-width: 1025px) and (hover: hover) and (pointer: fine)');
+      const logo = new Image();
+      logo.className = 'logo-cursor';
+      logo.alt = '';
+      logo.src = 'images/favicon.png';
+      document.body.appendChild(logo);
+      let x = -1, y = -1;
+      function update() {
+        const el = x < 0 ? null : document.elementFromPoint(x, y);
+        const on = desktop.matches && logo.naturalWidth > 0 && !!el && area.contains(el) && !el.closest('a');
+        area.classList.toggle('logo-cursor-on', on);
+        logo.classList.toggle('show', on);
+        logo.style.left = x + 'px';
+        logo.style.top = y + 'px';
+      }
+      window.addEventListener('pointermove', e => {
+        if (e.pointerType !== 'mouse') return;
+        x = e.clientX; y = e.clientY; update();
+      });
+      document.documentElement.addEventListener('pointerleave', () => { x = y = -1; update(); });
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
     })();
   </script>
 </body>
